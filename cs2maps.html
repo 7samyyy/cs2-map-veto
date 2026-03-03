@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CS2 Map Veto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+      color: #ff7b00;
+    }
+
+    #turnText {
+      margin: 10px;
+      font-size: 18px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .map-card {
+      position: relative;
+      height: 140px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .map-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff7b00;
+    }
+
+    .map-name {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: rgba(0,0,0,0.7);
+      padding: 8px;
+      font-weight: bold;
+    }
+
+    .picked {
+      border: 3px solid #2ecc71;
+      box-shadow: 0 0 20px #2ecc71;
+      cursor: not-allowed;
+    }
+
+    .eliminated {
+      filter: grayscale(100%) brightness(40%);
+      cursor: not-allowed;
+    }
+
+    #results {
+      margin-top: 30px;
+    }
+
+    #decider {
+      font-size: 22px;
+      margin-top: 15px;
+      color: #ff7b00;
+    }
+  </style>
+</head>
+<body>
+
+<h1>FACEIT Map Veto</h1>
+<h2 id="turnText">Current Turn: Player 1</h2>
+
+<div class="map-grid" id="mapGrid"></div>
+
+<div id="results">
+  <h2>Pick Order</h2>
+  <ol id="pickList"></ol>
+  <h2 id="decider"></h2>
+</div>
+
+<script>
+   const maps = [
+  { 
+    name: "Mirage", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/6/6f/CS2_Mirage.jpg" 
+  },
+  { 
+    name: "Inferno", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/2/2b/CS2_Inferno.jpg" 
+  },
+  { 
+    name: "Nuke", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/3/3a/CS2_Nuke.jpg" 
+  },
+  { 
+    name: "Ancient", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/8/89/CS2_Ancient.jpg" 
+  },
+  { 
+    name: "Anubis", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/5/5f/CS2_Anubis.jpg" 
+  },
+  { 
+    name: "Vertigo", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/4/4c/CS2_Vertigo.jpg" 
+  },
+  { 
+    name: "Overpass", 
+    img: "https://static.wikia.nocookie.net/cswikia/images/d/d7/CS2_Overpass.jpg" 
+  }
+];
+
+  let currentPlayer = 1;
+  let picks = [];
+  let remainingMaps = [...maps];
+
+  const grid = document.getElementById("mapGrid");
+  const pickList = document.getElementById("pickList");
+  const turnText = document.getElementById("turnText");
+  const deciderText = document.getElementById("decider");
+
+  function renderMaps() {
+    grid.innerHTML = "";
+
+    remainingMaps.forEach(map => {
+      const card = document.createElement("div");
+      card.className = "map-card";
+      card.style.backgroundImage = `url(${map.img})`;
+
+      const name = document.createElement("div");
+      name.className = "map-name";
+      name.innerText = map.name;
+
+      card.appendChild(name);
+      card.onclick = () => pickMap(map);
+
+      grid.appendChild(card);
+    });
+  }
+
+  function pickMap(map) {
+    if (picks.length >= 4) return;
+
+    picks.push({ player: currentPlayer, map: map.name });
+    remainingMaps = remainingMaps.filter(m => m.name !== map.name);
+
+    const li = document.createElement("li");
+    li.innerText = `Player ${currentPlayer} picked ${map.name}`;
+    pickList.appendChild(li);
+
+    currentPlayer = currentPlayer === 1 ? 2 : 1;
+    turnText.innerText = `Current Turn: Player ${currentPlayer}`;
+
+    if (picks.length === 4) finishVeto();
+
+    renderMaps();
+  }
+
+  function finishVeto() {
+    if (remainingMaps.length > 0) {
+      const finalMap = remainingMaps[0];
+      deciderText.innerText = `🔥 Decider Map: ${finalMap.name}`;
+      turnText.innerText = "Veto Complete";
+    }
+  }
+
+  renderMaps();
+</script>
+
+</body>
+</html>
